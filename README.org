@@ -19,7 +19,7 @@ With =lazy.nvim=:
 {
   "Frestein/seasonal-headers.nvim",
   url = "https://codeberg.org/Frestein/seasonal-headers.nvim.git",
-  version = "v0.1.0",
+  version = "v0.2.0",
   opts = {},
 }
 #+end_src
@@ -32,28 +32,23 @@ The repo is also usable with any plugin manager that can clone from Codeberg.
 local headers = require "seasonal-headers"
 
 -- Explicit setup is optional; get_header() calls it on first use.
+local header = headers.get_header()
+
+-- Override the built-in rules only when you need custom dates or filters.
 headers.setup {
-  default_theme = "default",
   themes = {
-    { theme = "birthday", month = 2, day = 22 },
-    { theme = "xmas", from = { month = 12, day = 28 }, to = { month = 1, day = 14 } },
-    {
-      theme = "anime",
-      from = { month = 1, day = 1 },
-      to = { month = 12, day = 31 },
-      include = { "6", "11", "13", "15", "16" },
-    },
+    { theme = "starwars", month = 5, day = 4 },
+    { theme = "xmas", from = { month = 12, day = 24 }, to = { month = 12, day = 25 } },
   },
 }
-
-local header = headers.get_header()
 #+end_src
 
 Both =get_header()= and =get_theme()= accept an optional date table, which is useful for tests:
 
 #+begin_src lua
-headers.get_theme { year = 2026, month = 12, day = 30 } -- "xmas"
-headers.get_header { year = 2026, month = 2, day = 22 } -- a birthday header
+headers.get_theme { year = 2026, month = 12, day = 24 } -- "xmas"
+headers.get_theme { year = 2026, month = 12, day = 30 } -- "snow"
+headers.get_header { year = 2026, month = 2, day = 14 } -- a valentines_day header
 #+end_src
 
 ** Snacks dashboard
@@ -61,13 +56,13 @@ headers.get_header { year = 2026, month = 2, day = 22 } -- a birthday header
 #+begin_src lua
 {
   "folke/snacks.nvim",
-  opts = {
-    dashboard = {
-      preset = {
-        header = require("seasonal-headers").get_header(),
-      },
-    },
-  },
+  opts = function(_, opts)
+    opts.dashboard = opts.dashboard or {}
+    opts.dashboard.preset = opts.dashboard.preset or {}
+    opts.dashboard.preset.header = require("seasonal-headers").get_header()
+
+    return opts
+  end,
 }
 #+end_src
 
