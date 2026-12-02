@@ -1,8 +1,6 @@
 #+title: seasonal-headers.nvim
 #+author: Frestein
 
-Thematical headers for your dashboard.
-
 *seasonal-headers.nvim* picks a header from a date-based theme and returns it as a string. It does not draw a dashboard or own any keymaps: feed the string into =snacks.nvim=, =alpha-nvim=, =dashboard.nvim=, or any other greeter.
 
 * Features
@@ -118,7 +116,7 @@ stylua --check .
 
 * Acknowledgments
 
-The date-range resolution and movable-holiday calculations were adapted from [[https://github.com/folke/drop.nvim][folke/drop.nvim]], specifically commit =f27c147af59c41712dd3d513cb03f4fae7aec46d=. That project is licensed under the Apache License, Version 2.0; see [[file:LICENSE][LICENSE]].
+The date-range resolution and movable-holiday calculations were adapted from [[https://github.com/folke/drop.nvim][folke/drop.nvim]]. That project is licensed under the Apache License, Version 2.0; see [[file:LICENSE][LICENSE]].
 
 Header artwork is collected separately and is not derived from =drop.nvim=.
 
