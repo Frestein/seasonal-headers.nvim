@@ -17,25 +17,50 @@ local thanksgiving = date_util.calculate_us_thanksgiving(2026)
 eq(thanksgiving.month, 11, "thanksgiving month")
 eq(thanksgiving.day, 26, "thanksgiving day")
 
-local themes = vim.deepcopy(headers.defaults.themes)
-local snapshot = vim.inspect(themes)
+local defaults = vim.deepcopy(headers.defaults.themes)
+local snapshot = vim.inspect(defaults)
 
-eq(date_util.resolve({ year = 2026, month = 2, day = 22 }, themes), "birthday", "birthday")
-eq(date_util.resolve({ year = 2026, month = 2, day = 14 }, themes), "valentines_day", "valentines")
-eq(date_util.resolve({ year = 2026, month = 10, day = 31 }, themes), "halloween", "halloween")
-eq(date_util.resolve({ year = 2026, month = 11, day = 15 }, themes), "starwars", "starwars")
-eq(date_util.resolve({ year = 2026, month = 12, day = 30 }, themes), "xmas", "xmas before new year")
-eq(date_util.resolve({ year = 2026, month = 1, day = 5 }, themes), "xmas", "xmas after new year")
-eq(date_util.resolve({ year = 2026, month = 7, day = 1 }, themes), "anime", "anime fallback")
-eq(vim.inspect(themes), snapshot, "resolve must not mutate themes")
+eq(date_util.resolve({ year = 2026, month = 2, day = 14 }, defaults), "valentines_day", "valentines")
+eq(date_util.resolve({ year = 2026, month = 3, day = 17 }, defaults), "st_patricks_day", "st_patricks")
+eq(date_util.resolve({ year = 2026, month = 4, day = 5 }, defaults), "easter", "easter")
+eq(date_util.resolve({ year = 2026, month = 5, day = 4 }, defaults), "starwars", "starwars")
+eq(date_util.resolve({ year = 2026, month = 7, day = 4 }, defaults), "us_independence_day", "independence")
+eq(date_util.resolve({ year = 2026, month = 7, day = 15 }, defaults), "beach", "beach")
+eq(date_util.resolve({ year = 2026, month = 10, day = 31 }, defaults), "halloween", "halloween")
+eq(date_util.resolve({ year = 2026, month = 11, day = 26 }, defaults), "us_thanksgiving", "thanksgiving")
+eq(date_util.resolve({ year = 2026, month = 12, day = 24 }, defaults), "xmas", "xmas")
+eq(date_util.resolve({ year = 2026, month = 12, day = 30 }, defaults), "snow", "snow before new year")
+eq(date_util.resolve({ year = 2026, month = 1, day = 5 }, defaults), "snow", "snow after new year")
+eq(date_util.resolve({ year = 2026, month = 3, day = 25 }, defaults), "garden", "garden")
+eq(date_util.resolve({ year = 2026, month = 9, day = 1 }, defaults), nil, "no default theme")
+eq(vim.inspect(defaults), snapshot, "resolve must not mutate themes")
+
+local user_themes = {
+	{ theme = "birthday", month = 2, day = 22 },
+	{ theme = "valentines_day", month = 2, day = 14 },
+	{ theme = "halloween", month = 10, day = 31 },
+	{ theme = "starwars", from = { month = 11, day = 1 }, to = { month = 11, day = 30 } },
+	{ theme = "xmas", from = { month = 12, day = 28 }, to = { month = 1, day = 14 } },
+	{
+		theme = "anime",
+		from = { month = 1, day = 1 },
+		to = { month = 12, day = 31 },
+		include = { "6", "11", "13", "15", "16" },
+	},
+}
 
 headers.setup {
+	themes = user_themes,
 	rng = function()
 		return 1
 	end,
 }
 
-eq(headers.get_theme { year = 2026, month = 12, day = 30 }, "xmas", "get_theme")
+eq(headers.get_theme { year = 2026, month = 2, day = 22 }, "birthday", "user birthday")
+eq(headers.get_theme { year = 2026, month = 11, day = 15 }, "starwars", "user starwars")
+eq(headers.get_theme { year = 2026, month = 12, day = 30 }, "xmas", "user xmas")
+eq(headers.get_theme { year = 2026, month = 1, day = 5 }, "xmas", "user xmas wrap")
+eq(headers.get_theme { year = 2026, month = 7, day = 1 }, "anime", "user anime")
 
 local expected_xmas = table.concat(vim.fn.readfile "headers/xmas/1.txt", "\n")
 eq(headers.get_header { year = 2026, month = 12, day = 30 }, expected_xmas, "xmas header")

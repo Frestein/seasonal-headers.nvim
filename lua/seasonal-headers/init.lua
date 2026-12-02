@@ -4,17 +4,17 @@ local M = {}
 
 ---@type sh_theme[]
 local default_themes = {
-	{ theme = "birthday", month = 2, day = 22 },
 	{ theme = "valentines_day", month = 2, day = 14 },
+	{ theme = "st_patricks_day", month = 3, day = 17 },
+	{ theme = "easter", holiday = "easter" },
+	{ theme = "starwars", month = 5, day = 4 },
+	{ theme = "us_independence_day", month = 7, day = 4 },
 	{ theme = "halloween", month = 10, day = 31 },
-	{ theme = "starwars", from = { month = 11, day = 1 }, to = { month = 11, day = 30 } },
-	{ theme = "xmas", from = { month = 12, day = 28 }, to = { month = 1, day = 14 } },
-	{
-		theme = "anime",
-		from = { month = 1, day = 1 },
-		to = { month = 12, day = 31 },
-		include = { "6", "11", "13", "15", "16" },
-	},
+	{ theme = "us_thanksgiving", holiday = "us_thanksgiving" },
+	{ theme = "xmas", from = { month = 12, day = 24 }, to = { month = 12, day = 25 } },
+	{ theme = "snow", from = { month = 12, day = 21 }, to = { month = 3, day = 19 } },
+	{ theme = "garden", from = { month = 3, day = 20 }, to = { month = 6, day = 20 } },
+	{ theme = "beach", from = { month = 6, day = 21 }, to = { month = 8, day = 31 } },
 }
 
 M.defaults = {

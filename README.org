@@ -96,14 +96,19 @@ Theme files are named =<name>.txt=, where =<name>= is the value used in =include
 
 * Default themes
 
-- =birthday= -- February 22
 - =valentines_day= -- February 14
+- =st_patricks_day= -- March 17
+- =easter= -- movable holiday
+- =starwars= -- May 4
+- =us_independence_day= -- July 4
 - =halloween= -- October 31
-- =starwars= -- November 1-30
-- =xmas= -- December 28-January 14
-- =anime= -- all year, with a curated subset of files
+- =us_thanksgiving= -- movable holiday
+- =xmas= -- December 24-25
+- =snow= -- December 21-March 19
+- =garden= -- March 20-June 20
+- =beach= -- June 21-August 31
 
-The =headers/= directory also contains art for other themes. Add matching rules in =opts.themes= to use them.
+The =headers/= directory also contains art for =anime=, =birthday=, =doom=, =meme=, and =summer=. They have no built-in date rule because their timing is personal or subjective; add matching rules in =opts.themes= to use them.
 
 * Development
 
