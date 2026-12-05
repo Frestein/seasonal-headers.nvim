@@ -10,9 +10,9 @@ jobs:
     container:
       image: alpine:3.24
     steps:
-      - uses: actions/checkout@v7
       - name: Install tools
-        run: apk add --no-cache neovim stylua
+        run: apk add --no-cache nodejs neovim stylua
+      - uses: actions/checkout@v7
       - name: Check Lua formatting
         run: stylua --check lua test
       - name: Run tests
