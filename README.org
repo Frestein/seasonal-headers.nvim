@@ -1,5 +1,6 @@
-#+title: seasonal-headers.nvim
+#+title: 🌲 seasonal-headers.nvim
 #+author: Frestein
+#+email: fresteinart@gmail.com
 
 *seasonal-headers.nvim* picks a header from a date-based theme and returns it as a string. It does not draw a dashboard or own any keymaps: feed the string into =snacks.nvim=, =alpha-nvim=, =dashboard.nvim=, or any other greeter.
 
