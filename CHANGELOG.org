@@ -2,6 +2,13 @@
 #+author: Frestein
 #+email: fresteinart@gmail.com
 
+* v0.3.1
+
+- Added =CHANGELOG.org= and =doc/seasonal-headers.txt=, available via =:h seasonal-headers=.
+- Added edge-case tests for date resolution, random selection and header overlays.
+- Added a Forgejo Actions workflow that checks Lua formatting and runs the tests.
+- Updated installation examples to reference =v0.3.1=.
+
 * v0.3.0
 
 - Added a vim.pack installation example alongside lazy.nvim in the README.
