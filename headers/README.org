@@ -1,0 +1,17 @@
+#+title: Header art
+#+author: Frestein
+#+email: fresteinart@gmail.com
+
+* Layout
+
+Files are plain text at =<theme>/<name>.txt=. The filename without the extension — =<name>= — is the ID used by =include= and =exclude= in the plugin config. Keep IDs stable: renaming a file changes user configs.
+
+Built-in art lives here. User files go under =stdpath("config")/headers= with the same layout; a file with the same theme and ID overrides the built-in one. Trailing spaces are intentional for alignment (see =.gitattributes=).
+
+* Aligning new art
+
+Every line should end at the same column. This Neovim snippet (Vimscript) pads all lines to the longest one; it may still need a manual pass, so check the result before committing:
+
+#+begin_src vimrc :eval no
+let l=1 | for i in range(1,line('$')) | if len(getline(i))>len(getline(l)) | let l=i | endif | endfor | execute l.'norm! $' | exe "norm! hl\<C-v>ggA \e\<C-v>GA " | %s/.*/\=submatch(0)[0:-3]
+#+end_src

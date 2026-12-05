@@ -82,12 +82,12 @@ The module returns a plain string, so any =header=/=logo= option taking a string
 
 * Configuration
 
-| Option        | Default     | Description                                 |
-|---------------+-------------+---------------------------------------------|
-| =default_theme= | ="default"=   | Theme used when no configured theme matches |
-| =themes=        | see below   | Ordered theme rules; the first match wins   |
-| =headers_dir=   | plugin root | Directory containing =headers/<theme>/*.txt=  |
-| =rng=           | =math.random= | Function called with the header count       |
+| Option             | Default                     | Description                                     |
+|--------------------+-----------------------------+-------------------------------------------------|
+| =default_theme=    | ="default"=                 | Theme used when no configured theme matches     |
+| =themes=           | see below                   | Ordered theme rules; the first match wins       |
+| =user_headers_dir= | =stdpath("config")/headers= | Directory of user headers merged over built-ins |
+| =rng=              | =math.random=               | Function called with the header count           |
 
 A theme rule can use:
 
@@ -98,6 +98,18 @@ A theme rule can use:
 - =exclude= to skip named files when =include= is empty.
 
 Theme files are named =<name>.txt=, where =<name>= is the value used in =include=/=exclude=.
+
+* User headers
+
+Put your own files in =user_headers_dir=, which defaults to =stdpath("config")/headers=, using the same =<theme>/<name>.txt= layout as the bundled headers. A file with the same theme and name overrides the bundled one; other files are added to that theme. =include= and =exclude= apply to the merged set. Set =user_headers_dir= to =false= to use only the bundled headers.
+
+To replace the birthday header, create =~/.config/nvim/headers/birthday/4.txt=:
+
+#+begin_src lua
+require("seasonal-headers").setup {
+  user_headers_dir = vim.fs.joinpath(vim.fn.stdpath "config", "headers"),
+}
+#+end_src
 
 * Default themes
 
