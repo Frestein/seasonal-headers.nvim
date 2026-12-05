@@ -35,6 +35,21 @@ eq(date_util.resolve({ year = 2026, month = 3, day = 25 }, defaults), "garden", 
 eq(date_util.resolve({ year = 2026, month = 9, day = 1 }, defaults), nil, "no default theme")
 eq(vim.inspect(defaults), snapshot, "resolve must not mutate themes")
 
+eq(date_util.calculate_easter(2025).month, 4, "easter 2025 month")
+eq(date_util.calculate_easter(2025).day, 20, "easter 2025 day")
+eq(date_util.calculate_us_thanksgiving(2025).day, 27, "thanksgiving 2025 day")
+eq(date_util.resolve({ year = 2026, month = 1, day = 1 }, nil), nil, "nil themes")
+
+local leap = { { theme = "leap", month = 2, day = 29 } }
+eq(date_util.resolve({ year = 2024, month = 2, day = 29 }, leap), "leap", "leap day")
+
+local partial = { { theme = "partial", from = { month = 6, day = 1 } } }
+eq(date_util.resolve({ year = 2026, month = 6, day = 1 }, partial), "partial", "from only start")
+eq(date_util.resolve({ year = 2026, month = 6, day = 2 }, partial), nil, "from only end")
+
+local holiday_range = { { theme = "easter_week", holiday = "easter", to = { month = 4, day = 12 } } }
+eq(date_util.resolve({ year = 2026, month = 4, day = 10 }, holiday_range), "easter_week", "holiday range")
+
 local user_themes = {
 	{ theme = "birthday", month = 2, day = 22 },
 	{ theme = "valentines_day", month = 2, day = 14 },
@@ -164,5 +179,84 @@ headers.setup {
 }
 eq(headers.get_header { year = 2026, month = 12, day = 24 }, expected_xmas, "disabled overlay")
 vim.fn.delete(dir, "rf")
+
+local function header_with_rng(rng)
+	headers.setup {
+		themes = { { theme = "xmas", month = 12, day = 24 } },
+		user_headers_dir = false,
+		rng = rng,
+	}
+
+	return headers.get_header { year = 2026, month = 12, day = 24 }
+end
+
+eq(
+	header_with_rng(function()
+		return nil
+	end),
+	expected_xmas,
+	"nil rng"
+)
+eq(
+	header_with_rng(function()
+		return 0
+	end),
+	expected_xmas,
+	"zero rng"
+)
+eq(
+	header_with_rng(function()
+		return -5
+	end),
+	expected_xmas,
+	"negative rng"
+)
+eq(
+	header_with_rng(function()
+		return "2"
+	end),
+	expected_second_xmas,
+	"string rng"
+)
+eq(
+	header_with_rng(function()
+		return 999
+	end),
+	expected_second_xmas,
+	"large rng"
+)
+eq(
+	header_with_rng(function()
+		return 1.9
+	end),
+	expected_xmas,
+	"fractional rng"
+)
+
+headers.setup {
+	themes = { { theme = "xmas", month = 12, day = 24 } },
+	user_headers_dir = vim.fn.tempname() .. "/missing",
+	rng = function()
+		return 1
+	end,
+}
+eq(headers.get_header { year = 2026, month = 12, day = 24 }, expected_xmas, "missing user dir")
+
+headers.setup {
+	default_theme = "empty",
+	themes = {},
+	user_headers_dir = false,
+	rng = function()
+		return 1
+	end,
+}
+eq(headers.get_header { year = 2026, month = 12, day = 24 }, nil, "no headers")
+
+local saved_user_dir = headers.defaults.user_headers_dir
+headers.defaults.user_headers_dir = false
+headers.options = nil
+headers._headers = nil
+eq(headers.get_theme { year = 2026, month = 2, day = 14 }, "valentines_day", "lazy setup")
+headers.defaults.user_headers_dir = saved_user_dir
 
 print "all tests passed"
