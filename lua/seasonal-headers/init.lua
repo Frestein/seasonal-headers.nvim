@@ -1,4 +1,5 @@
 local date_util = require "seasonal-headers.date"
+local headers_util = require "seasonal-headers.headers"
 
 local M = {}
 
@@ -28,63 +29,6 @@ M._headers = nil
 ---@type table?
 M.options = nil
 
----@return string
-local function plugin_root()
-	local source = debug.getinfo(1, "S").source:gsub("^@", "")
-	return vim.fs.dirname(vim.fs.dirname(vim.fs.dirname(source)))
-end
-
----@param config table
----@return table<string, string[]>
-local function collect_headers(config)
-	local themes = { config.default_theme }
-
-	for _, theme in ipairs(config.themes) do
-		if not vim.tbl_contains(themes, theme.theme) then
-			table.insert(themes, theme.theme)
-		end
-	end
-
-	local headers = {}
-
-	for _, theme in ipairs(themes) do
-		local include, exclude = {}, {}
-
-		for _, entry in ipairs(config.themes) do
-			if entry.theme == theme then
-				for _, name in ipairs(entry.include or {}) do
-					include[name] = true
-				end
-				for _, name in ipairs(entry.exclude or {}) do
-					exclude[name] = true
-				end
-			end
-		end
-
-		headers[theme] = {}
-
-		local files = vim.fn.glob(vim.fs.joinpath(config.headers_dir, theme, "*.txt"), true, true)
-		table.sort(files)
-
-		for _, file in ipairs(files) do
-			local name = vim.fn.fnamemodify(file, ":t:r")
-			local selected
-
-			if next(include) ~= nil then
-				selected = include[name] == true
-			else
-				selected = not exclude[name]
-			end
-
-			if selected then
-				table.insert(headers[theme], table.concat(vim.fn.readfile(file), "\n"))
-			end
-		end
-	end
-
-	return headers
-end
-
 ---@param opts? table
 ---@return table
 function M.setup(opts)
@@ -93,7 +37,7 @@ function M.setup(opts)
 	M.options = {
 		default_theme = opts.default_theme or M.defaults.default_theme,
 		themes = vim.deepcopy(opts.themes or M.defaults.themes),
-		headers_dir = opts.headers_dir or vim.fs.joinpath(plugin_root(), "headers"),
+		headers_dir = opts.headers_dir or headers_util.builtin_dir(),
 		rng = opts.rng or math.random,
 	}
 
@@ -101,7 +45,7 @@ function M.setup(opts)
 		math.randomseed(os.time())
 	end
 
-	M._headers = collect_headers(M.options)
+	M._headers = headers_util.collect(M.options)
 	return M
 end
 
