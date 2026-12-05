@@ -1,0 +1,12 @@
+#+title: Changelog
+#+author: Frestein
+#+email: fresteinart@gmail.com
+
+* v0.3.0
+
+- Added a vim.pack installation example alongside lazy.nvim in the README.
+- Added =user_headers_dir=: user files are merged over the bundled headers. A file with the same theme and ID overrides the bundled one; =include= and =exclude= apply to the merged set. Set it to =false= to use only the bundled headers.
+- Removed =headers_dir=. The bundled headers directory is internal now; use =user_headers_dir= instead.
+- Replaced the hardcoded name in the birthday art with a generic one. Put your own =headers/birthday/4.txt= in =user_headers_dir= to override it.
+- Documented the file layout and the ASCII art alignment snippet in =headers/README.org=.
+- Installation examples now reference =v0.3.0=.
