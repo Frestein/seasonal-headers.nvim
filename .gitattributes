@@ -1,0 +1,2 @@
+# ASCII art is padded with trailing spaces on purpose.
+headers/**/*.txt whitespace=-trailing-space
