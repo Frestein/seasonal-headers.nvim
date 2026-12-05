@@ -1,0 +1,118 @@
+*seasonal-headers.txt*  Pick a date-based header string for Neovim
+
+Author:  Frestein
+License: Apache-2.0
+
+==============================================================================
+CONTENTS                                                     *seasonal-headers*
+
+Intro ................................................ |seasonal-headers-intro|
+Installation ....................................... |seasonal-headers-install|
+Setup ................................................ |seasonal-headers-setup|
+Theme rules .......................................... |seasonal-headers-rules|
+User headers ......................................... |seasonal-headers-user|
+API .................................................. |seasonal-headers-api|
+Default themes ................................... |seasonal-headers-defaults|
+
+==============================================================================
+INTRODUCTION                                            *seasonal-headers-intro*
+
+seasonal-headers.nvim picks a header from a date-based theme and returns it as
+a string. It does not draw a dashboard or own any keymaps: pass the string to
+snacks.nvim, alpha-nvim, dashboard.nvim, or any other greeter.
+
+==============================================================================
+INSTALLATION                                          *seasonal-headers-install*
+
+With vim.pack (Neovim 0.12+): >
+  vim.pack.add {
+    {
+      src = "https://codeberg.org/Frestein/seasonal-headers.nvim",
+      version = "v0.3.0",
+    },
+  }
+<
+
+With lazy.nvim: >
+  {
+    "Frestein/seasonal-headers.nvim",
+    url = "https://codeberg.org/Frestein/seasonal-headers.nvim.git",
+    version = "v0.3.0",
+    opts = {},
+  }
+<
+
+==============================================================================
+SETUP                                                   *seasonal-headers-setup*
+
+Call `require("seasonal-headers").setup(opts)` explicitly, or let the first
+`get_header()` call set up the plugin with defaults.
+
+Options: >
+  {
+    default_theme = "default",
+    themes = { ... },
+    user_headers_dir = vim.fs.joinpath(vim.fn.stdpath("config"), "headers"),
+    rng = math.random,
+  }
+<
+
+default_theme     Theme used when no rule matches.
+themes            Ordered list of rules; the first match wins.
+user_headers_dir  Directory with user files. `false` disables the overlay.
+rng               Function called with the header count; its return value
+                  selects one header (clamped to the available range).
+
+==============================================================================
+THEME RULES                                             *seasonal-headers-rules*
+
+A rule can use: >
+  { theme = "birthday", month = 2, day = 22 }
+  {
+    theme = "xmas",
+    from = { month = 12, day = 24 },
+    to = { month = 12, day = 25 },
+  }
+  { theme = "easter", holiday = "easter" }
+  { theme = "anime", from = ..., to = ..., include = { "6", "11" } }
+  { theme = "xmas", month = 12, day = 24, exclude = { "1" } }
+<
+
+`from`/`to` ranges are inclusive and may cross a year boundary. `holiday`
+accepts "easter" and "us_thanksgiving". `include` picks only the listed IDs;
+`exclude` skips IDs when `include` is empty.
+
+Headers are plain text at `headers/<theme>/<name>.txt`. The filename without
+the extension is the ID used by `include` and `exclude`; keep IDs stable.
+
+==============================================================================
+USER HEADERS                                             *seasonal-headers-user*
+
+Put your own files under `user_headers_dir` with the same layout: >
+  ~/.config/nvim/headers/birthday/4.txt
+<
+A file with the same theme and ID overrides the bundled one, other files are
+added to that theme. `include` and `exclude` apply to the merged set. Set
+`user_headers_dir = false` to use only the bundled headers. See
+`headers/README.org` in the repository for the ASCII art alignment snippet.
+
+==============================================================================
+API                                                       *seasonal-headers-api*
+
+`require("seasonal-headers").setup(opts)`             *seasonal-headers.setup()*
+  Applies options and reloads headers.
+
+`require("seasonal-headers").get_theme([date])`   *seasonal-headers.get_theme()*
+  Returns the theme name for `date` (defaults to today).
+
+`require("seasonal-headers").get_header([date])` *seasonal-headers.get_header()*
+  Returns a header string, or `nil` when no header is available.
+
+==============================================================================
+DEFAULT THEMES                                       *seasonal-headers-defaults*
+
+valentines_day, st_patricks_day, easter, starwars,
+us_independence_day, halloween, us_thanksgiving, xmas, snow,
+garden, beach.
+
+vim:tw=78:ts=8:noet:ft=help:norl:
