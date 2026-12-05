@@ -1,0 +1,19 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: docker
+    container:
+      image: alpine:3.24
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install tools
+        run: apk add --no-cache neovim stylua
+      - name: Check Lua formatting
+        run: stylua --check lua test
+      - name: Run tests
+        run: nvim -l test/run.lua
