@@ -21,6 +21,7 @@ local default_themes = {
 M.defaults = {
 	default_theme = "default",
 	themes = default_themes,
+	user_headers_dir = vim.fs.joinpath(vim.fn.stdpath "config", "headers"),
 }
 
 ---@type table<string, string[]>
@@ -37,7 +38,7 @@ function M.setup(opts)
 	M.options = {
 		default_theme = opts.default_theme or M.defaults.default_theme,
 		themes = vim.deepcopy(opts.themes or M.defaults.themes),
-		headers_dir = opts.headers_dir or headers_util.builtin_dir(),
+		user_headers_dir = opts.user_headers_dir == nil and M.defaults.user_headers_dir or opts.user_headers_dir,
 		rng = opts.rng or math.random,
 	}
 

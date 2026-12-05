@@ -11,6 +11,15 @@ function M.builtin_dir()
 	return vim.fs.joinpath(plugin_root(), "headers")
 end
 
+---@param root string
+---@param theme string
+---@return string[]
+local function collect_files(root, theme)
+	local files = vim.fn.glob(vim.fs.joinpath(root, theme, "*.txt"), true, true)
+	table.sort(files)
+	return files
+end
+
 ---@param config table
 ---@return table<string, string[]>
 function M.collect(config)
@@ -21,6 +30,14 @@ function M.collect(config)
 			table.insert(themes, theme.theme)
 		end
 	end
+
+	local roots = {}
+
+	if config.user_headers_dir then
+		table.insert(roots, config.user_headers_dir)
+	end
+
+	table.insert(roots, M.builtin_dir())
 
 	local headers = {}
 
@@ -40,21 +57,27 @@ function M.collect(config)
 
 		headers[theme] = {}
 
-		local files = vim.fn.glob(vim.fs.joinpath(config.headers_dir, theme, "*.txt"), true, true)
-		table.sort(files)
+		local seen = {}
 
-		for _, file in ipairs(files) do
-			local name = vim.fn.fnamemodify(file, ":t:r")
-			local selected
+		for _, root in ipairs(roots) do
+			for _, file in ipairs(collect_files(root, theme)) do
+				local name = vim.fn.fnamemodify(file, ":t:r")
 
-			if next(include) ~= nil then
-				selected = include[name] == true
-			else
-				selected = not exclude[name]
-			end
+				if not seen[name] then
+					seen[name] = true
 
-			if selected then
-				table.insert(headers[theme], table.concat(vim.fn.readfile(file), "\n"))
+					local selected
+
+					if next(include) ~= nil then
+						selected = include[name] == true
+					else
+						selected = not exclude[name]
+					end
+
+					if selected then
+						table.insert(headers[theme], table.concat(vim.fn.readfile(file), "\n"))
+					end
+				end
 			end
 		end
 	end
