@@ -2,6 +2,20 @@
 #+author: Frestein
 #+email: fresteinart@gmail.com
 
+* v0.4.0
+
+- Fixed the Thanksgiving theme: the art lived in =headers/thanksgiving= while the theme is called =us_thanksgiving=, so the holiday always fell back to the default header.
+- Fixed date ranges that cross the new year, movable holidays in a range that starts in the previous year, ranges that wrap inside one month, and February 29 in common years.
+- =include= and =exclude= now belong to the matched rule, so two rules for the same theme can show different art on different dates.
+- Headers are loaded with =vim.fs.dir()=: directories, broken links and unreadable files are skipped with a warning instead of aborting the whole load.
+- The absolute plugin root is cached when the module is loaded, so a later =:cd= no longer breaks the built-in headers.
+- =setup()= is atomic: a failed call keeps the previous options and headers.
+- The default picker uses =vim.fn.rand()= and no longer reseeds the global =math.random=.
+- Options, dates and theme rules are validated, and errors name the broken rule.
+- The README explains that =themes= replaces the defaults, how to extend them, and the Neovim 0.10 requirement.
+- CI runs =stylua --check .= for the whole repository.
+- The art alignment snippet uses display width instead of bytes.
+
 * v0.3.1
 
 - Added =CHANGELOG.org= and =doc/seasonal-headers.txt=, available via =:h seasonal-headers=.
