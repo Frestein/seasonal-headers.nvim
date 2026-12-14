@@ -14,6 +14,6 @@ jobs:
         run: apk add --no-cache nodejs neovim stylua
       - uses: actions/checkout@v7
       - name: Check Lua formatting
-        run: stylua --check lua test
+        run: stylua --check .
       - name: Run tests
         run: nvim -l test/run.lua
