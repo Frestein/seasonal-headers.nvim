@@ -311,6 +311,61 @@ headers.setup {
 }
 eq(headers.get_header { year = 2026, month = 12, day = 24 }, expected_xmas, "missing user dir")
 
+dir = make_user_dir()
+vim.fn.mkdir(vim.fs.joinpath(dir, "xmas", "bad.txt"), "p")
+put_header(dir, "xmas", "1", "readable xmas")
+headers.setup {
+	themes = { { theme = "xmas", month = 12, day = 24 } },
+	user_headers_dir = dir,
+	rng = function()
+		return 1
+	end,
+}
+eq(headers.get_header { year = 2026, month = 12, day = 24 }, "readable xmas", "skips directories")
+eq(#headers._headers.xmas, 2, "skips directories without dropping files")
+vim.fn.delete(dir, "rf")
+
+dir = make_user_dir()
+vim.fn.mkdir(vim.fs.joinpath(dir, "xmas"), "p")
+vim.uv.fs_symlink(vim.fs.joinpath(dir, "missing.txt"), vim.fs.joinpath(dir, "xmas", "broken.txt"))
+put_header(dir, "xmas", "2", "second xmas")
+headers.setup {
+	themes = { { theme = "xmas", month = 12, day = 24 } },
+	user_headers_dir = dir,
+	rng = function()
+		return 1
+	end,
+}
+eq(headers.get_header { year = 2026, month = 12, day = 24 }, "second xmas", "skips broken links")
+vim.fn.delete(dir, "rf")
+
+local base = vim.fn.tempname()
+dir = base .. "[1]"
+put_header(dir, "xmas", "1", "literal path")
+headers.setup {
+	themes = { { theme = "xmas", month = 12, day = 24 } },
+	user_headers_dir = dir,
+	rng = function()
+		return 1
+	end,
+}
+eq(headers.get_header { year = 2026, month = 12, day = 24 }, "literal path", "glob metacharacters")
+vim.fn.delete(base, "rf")
+
+local cwd = vim.fn.getcwd()
+dir = make_user_dir()
+vim.fn.chdir(dir)
+headers.setup {
+	themes = { { theme = "xmas", month = 12, day = 24 } },
+	user_headers_dir = false,
+	rng = function()
+		return 1
+	end,
+}
+eq(headers.get_header { year = 2026, month = 12, day = 24 }, expected_xmas, "cwd independent")
+vim.fn.chdir(cwd)
+vim.fn.delete(dir, "rf")
+
 headers.setup {
 	default_theme = "empty",
 	themes = {},

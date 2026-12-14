@@ -4,22 +4,37 @@ local M = {}
 ---@field name string
 ---@field content string
 
----@return string
-local function plugin_root()
+--- Absolute path to the plugin root, captured when the module is loaded so a
+--- later `:cd` does not move the built-in headers.
+---@type string
+local plugin_root = (function()
 	local source = debug.getinfo(1, "S").source:gsub("^@", "")
-	return vim.fs.dirname(vim.fs.dirname(vim.fs.dirname(source)))
-end
+	return vim.fs.dirname(vim.fs.dirname(vim.fs.dirname(vim.fn.fnamemodify(source, ":p"))))
+end)()
 
 ---@return string
 function M.builtin_dir()
-	return vim.fs.joinpath(plugin_root(), "headers")
+	return vim.fs.joinpath(plugin_root, "headers")
 end
 
 ---@param root string
 ---@param theme string
 ---@return string[]
 local function collect_files(root, theme)
-	local files = vim.fn.glob(vim.fs.joinpath(root, theme, "*.txt"), true, true)
+	local dir = vim.fs.joinpath(root, theme)
+	local files = {}
+
+	for name, kind in vim.fs.dir(dir) do
+		if name:match "%.txt$" and (kind == "file" or kind == "link") then
+			local path = vim.fs.joinpath(dir, name)
+			local stat = vim.uv.fs_stat(path)
+
+			if stat and stat.type == "file" then
+				table.insert(files, path)
+			end
+		end
+	end
+
 	table.sort(files)
 	return files
 end
@@ -27,7 +42,14 @@ end
 ---@param path string
 ---@return string?
 local function read_header(path)
-	return table.concat(vim.fn.readfile(path), "\n")
+	local ok, lines = pcall(vim.fn.readfile, path)
+
+	if not ok then
+		vim.notify(("seasonal-headers: cannot read %s"):format(path), vim.log.levels.WARN)
+		return nil
+	end
+
+	return table.concat(lines, "\n")
 end
 
 ---@param config table
