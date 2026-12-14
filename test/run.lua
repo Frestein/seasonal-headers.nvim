@@ -398,6 +398,23 @@ eq(type(err), "string", "broken options report an error")
 eq(headers.options.user_headers_dir, false, "options survive a failed setup")
 eq(headers.get_header { year = 2026, month = 12, day = 24 }, expected_xmas, "headers survive a failed setup")
 
+local function expect_error(opts, pattern, message)
+	local ok, err = pcall(headers.setup, opts)
+	eq(ok, false, message)
+	eq(type(err), "string", message)
+	eq(err:find(pattern, 1, true) ~= nil, true, message .. ": " .. tostring(err))
+end
+
+expect_error({ themes = { { month = 1, day = 1 } } }, "themes[1].theme", "rule without theme")
+expect_error({ themes = { { theme = "x", month = 1 } } }, "month and day", "rule without day")
+expect_error({ themes = { { theme = "x", to = { month = 1, day = 1 } } } }, "from is required", "to without from")
+expect_error({ themes = { { theme = "x", holiday = "yule" } } }, "holiday", "unknown holiday")
+expect_error({ themes = { { theme = "x", month = 2, day = 30 } } }, "day", "impossible day")
+expect_error({ themes = { { theme = "x", month = 1, day = 1, include = { 1 } } } }, "include", "bad include")
+expect_error({ rng = true }, "rng", "rng must be a function")
+expect_error({ user_headers_dir = 42 }, "user_headers_dir", "user dir must be a string")
+expect_error({ default_theme = 1 }, "default_theme", "default theme must be a string")
+
 headers.setup {
 	default_theme = "empty",
 	themes = {},
