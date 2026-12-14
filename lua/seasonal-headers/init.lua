@@ -30,6 +30,20 @@ M._headers = nil
 ---@type table?
 M.options = nil
 
+---@param headers sh_header[]
+---@return string?
+local function pick(headers)
+	if #headers == 0 then
+		return nil
+	end
+
+	local index = tonumber(M.options.rng(#headers)) or 1
+	index = math.floor(index)
+	index = math.max(1, math.min(#headers, index))
+
+	return headers[index].content
+end
+
 ---@param opts? table
 ---@return table
 function M.setup(opts)
@@ -68,22 +82,19 @@ function M.get_header(date)
 		M.setup()
 	end
 
-	local theme = M.get_theme(date)
-	local headers = M._headers[theme]
+	local rule = date_util.resolve_rule(date or os.date "*t", M.options.themes)
+	local theme = rule and rule.theme or M.options.default_theme
+	local header = pick(headers_util.filter(M._headers[theme] or {}, rule))
 
-	if not headers or #headers == 0 then
-		headers = M._headers[M.options.default_theme] or {}
+	if header then
+		return header
 	end
 
-	if #headers == 0 then
-		return nil
+	if theme ~= M.options.default_theme then
+		return pick(M._headers[M.options.default_theme] or {})
 	end
 
-	local index = tonumber(M.options.rng(#headers)) or 1
-	index = math.floor(index)
-	index = math.max(1, math.min(#headers, index))
-
-	return headers[index]
+	return nil
 end
 
 return M

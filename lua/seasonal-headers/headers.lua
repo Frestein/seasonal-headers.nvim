@@ -1,5 +1,9 @@
 local M = {}
 
+---@class sh_header
+---@field name string
+---@field content string
+
 ---@return string
 local function plugin_root()
 	local source = debug.getinfo(1, "S").source:gsub("^@", "")
@@ -20,8 +24,14 @@ local function collect_files(root, theme)
 	return files
 end
 
+---@param path string
+---@return string?
+local function read_header(path)
+	return table.concat(vim.fn.readfile(path), "\n")
+end
+
 ---@param config table
----@return table<string, string[]>
+---@return table<string, sh_header[]>
 function M.collect(config)
 	local themes = { config.default_theme }
 
@@ -42,19 +52,6 @@ function M.collect(config)
 	local headers = {}
 
 	for _, theme in ipairs(themes) do
-		local include, exclude = {}, {}
-
-		for _, entry in ipairs(config.themes) do
-			if entry.theme == theme then
-				for _, name in ipairs(entry.include or {}) do
-					include[name] = true
-				end
-				for _, name in ipairs(entry.exclude or {}) do
-					exclude[name] = true
-				end
-			end
-		end
-
 		headers[theme] = {}
 
 		local seen = {}
@@ -64,22 +61,49 @@ function M.collect(config)
 				local name = vim.fn.fnamemodify(file, ":t:r")
 
 				if not seen[name] then
-					seen[name] = true
+					local content = read_header(file)
 
-					local selected
-
-					if next(include) ~= nil then
-						selected = include[name] == true
-					else
-						selected = not exclude[name]
-					end
-
-					if selected then
-						table.insert(headers[theme], table.concat(vim.fn.readfile(file), "\n"))
+					if content then
+						seen[name] = true
+						table.insert(headers[theme], { name = name, content = content })
 					end
 				end
 			end
 		end
+	end
+
+	return headers
+end
+
+--- Filter headers with the `include`/`exclude` lists of the matched rule.
+--- A non-empty `include` acts as a whitelist; `exclude` is only used when
+--- `include` is empty.
+---@param headers sh_header[]
+---@param rule? sh_theme
+---@return sh_header[]
+function M.filter(headers, rule)
+	if not rule then
+		return headers
+	end
+
+	if rule.include and #rule.include > 0 then
+		local wanted = {}
+		for _, name in ipairs(rule.include) do
+			wanted[name] = true
+		end
+		return vim.tbl_filter(function(header)
+			return wanted[header.name] == true
+		end, headers)
+	end
+
+	if rule.exclude and #rule.exclude > 0 then
+		local skipped = {}
+		for _, name in ipairs(rule.exclude) do
+			skipped[name] = true
+		end
+		return vim.tbl_filter(function(header)
+			return skipped[header.name] ~= true
+		end, headers)
 	end
 
 	return headers

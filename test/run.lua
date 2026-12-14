@@ -205,6 +205,38 @@ local expected_second_xmas = table.concat(vim.fn.readfile "headers/xmas/2.txt", 
 eq(headers.get_header { year = 2026, month = 12, day = 24 }, expected_second_xmas, "user exclude")
 vim.fn.delete(dir, "rf")
 
+headers.setup {
+	themes = {
+		{ theme = "xmas", month = 12, day = 24, include = { "1" } },
+		{ theme = "xmas", month = 12, day = 25, include = { "2" } },
+	},
+	user_headers_dir = false,
+	rng = function()
+		return 1
+	end,
+}
+eq(headers.get_header { year = 2026, month = 12, day = 24 }, expected_xmas, "per rule include first")
+eq(headers.get_header { year = 2026, month = 12, day = 25 }, expected_second_xmas, "per rule include second")
+
+headers.setup {
+	themes = { { theme = "xmas", month = 12, day = 24, include = { "2" }, exclude = { "2" } } },
+	user_headers_dir = false,
+	rng = function()
+		return 1
+	end,
+}
+eq(headers.get_header { year = 2026, month = 12, day = 24 }, expected_second_xmas, "include beats exclude")
+
+headers.setup {
+	themes = { { theme = "xmas", month = 12, day = 24, include = { "missing" } } },
+	user_headers_dir = false,
+	rng = function()
+		return 1
+	end,
+}
+eq(headers.get_theme { year = 2026, month = 12, day = 24 }, "xmas", "theme before filtering")
+eq(headers.get_header { year = 2026, month = 12, day = 24 }, expected_default, "empty filter falls back")
+
 dir = make_user_dir()
 put_header(dir, "xmas", "1", "user xmas")
 headers.setup {
