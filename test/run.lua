@@ -105,6 +105,24 @@ headers.setup {
 local expected_default = table.concat(vim.fn.readfile "headers/default/LazyVim.txt", "\n")
 eq(headers.get_header { year = 2026, month = 1, day = 1 }, expected_default, "fallback header")
 
+headers.setup {
+	themes = vim.deepcopy(headers.defaults.themes),
+	user_headers_dir = false,
+	rng = function()
+		return 1
+	end,
+}
+
+for _, rule in ipairs(headers.defaults.themes) do
+	local list = headers._headers[rule.theme]
+	if not list or #list == 0 then
+		error(("default theme %q has no headers"):format(rule.theme), 0)
+	end
+end
+
+local expected_thanksgiving = table.concat(vim.fn.readfile "headers/us_thanksgiving/1.txt", "\n")
+eq(headers.get_header { year = 2026, month = 11, day = 26 }, expected_thanksgiving, "thanksgiving header")
+
 local function make_user_dir()
 	local dir = vim.fn.tempname()
 	vim.fn.mkdir(dir, "p")
