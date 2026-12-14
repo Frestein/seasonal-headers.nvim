@@ -49,6 +49,25 @@ eq(date_util.resolve({ year = 2026, month = 6, day = 2 }, partial), nil, "from o
 
 local holiday_range = { { theme = "easter_week", holiday = "easter", to = { month = 4, day = 12 } } }
 eq(date_util.resolve({ year = 2026, month = 4, day = 10 }, holiday_range), "easter_week", "holiday range")
+eq(date_util.resolve({ year = 2025, month = 4, day = 20 }, holiday_range), "easter_week", "late easter start")
+eq(date_util.resolve({ year = 2026, month = 1, day = 10 }, holiday_range), "easter_week", "late easter wrap")
+eq(date_util.resolve({ year = 2026, month = 4, day = 13 }, holiday_range), nil, "late easter end")
+
+local easter_tail = { { theme = "easter_tail", holiday = "easter", to = { month = 3, day = 31 } } }
+eq(date_util.resolve({ year = 2024, month = 1, day = 1 }, easter_tail), "easter_tail", "holiday wraps back")
+eq(date_util.resolve({ year = 2025, month = 1, day = 1 }, easter_tail), nil, "holiday does not leak")
+
+local same_month = { { theme = "same_month", from = { month = 12, day = 26 }, to = { month = 12, day = 25 } } }
+eq(date_util.resolve({ year = 2026, month = 12, day = 26 }, same_month), "same_month", "same month wrap start")
+eq(date_util.resolve({ year = 2027, month = 1, day = 1 }, same_month), "same_month", "same month wrap inside")
+
+local leap_window = { { theme = "leap_window", from = { month = 2, day = 29 }, to = { month = 3, day = 1 } } }
+eq(date_util.resolve({ year = 2025, month = 2, day = 28 }, leap_window), "leap_window", "leap clamp start")
+eq(date_util.resolve({ year = 2025, month = 3, day = 1 }, leap_window), "leap_window", "leap clamp end")
+eq(date_util.resolve({ year = 2025, month = 3, day = 2 }, leap_window), nil, "leap clamp outside")
+eq(date_util.resolve({ year = 2024, month = 2, day = 28 }, leap_window), nil, "leap day in leap year")
+
+eq(pcall(date_util.resolve, { month = 1, day = 1 }, {}), false, "date needs a year")
 
 local user_themes = {
 	{ theme = "birthday", month = 2, day = 22 },
