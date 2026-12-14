@@ -10,8 +10,18 @@ Built-in art lives here. User files go under =stdpath("config")/headers= with th
 
 * Aligning new art
 
-Every line should end at the same column. This Neovim snippet (Vimscript) pads all lines to the longest one; it may still need a manual pass, so check the result before committing:
+Every line should end at the same display column. Trailing spaces are intentional and kept by =.gitattributes=. This snippet pads all lines to the widest one by display width, which is how Neovim measures the art:
 
-#+begin_src vimrc :eval no
-let l=1 | for i in range(1,line('$')) | if len(getline(i))>len(getline(l)) | let l=i | endif | endfor | execute l.'norm! $' | exe "norm! hl\<C-v>ggA \e\<C-v>GA " | %s/.*/\=submatch(0)[0:-3]
+#+begin_src lua :eval no
+local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+local width = 0
+for _, line in ipairs(lines) do
+  width = math.max(width, vim.fn.strdisplaywidth(line))
+end
+for index, line in ipairs(lines) do
+  lines[index] = line .. (" "):rep(width - vim.fn.strdisplaywidth(line))
+end
+vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
 #+end_src
+
+The snippet may still need a manual pass; check the result and save the buffer before committing.

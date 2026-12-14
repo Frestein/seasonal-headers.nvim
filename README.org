@@ -4,12 +4,17 @@
 
 *seasonal-headers.nvim* picks a header from a date-based theme and returns it as a string. It does not draw a dashboard or own any keymaps: feed the string into =snacks.nvim=, =alpha-nvim=, =dashboard.nvim=, or any other greeter.
 
+* Requirements
+
+Neovim 0.10 or newer. The =vim.pack= example additionally needs Neovim 0.12, because =vim.pack.add()= is built in from that version.
+
 * Features
 
 - Date-based theme selection: birthdays, holidays, months, and custom ranges.
 - Plain-text headers in =headers/<theme>/*.txt=, so adding art means adding a file.
-- =include= and =exclude= filters for picking a subset of a theme.
+- Per-rule =include= and =exclude= filters for picking a subset of a theme.
 - Automatic fallback to the =default= theme.
+- Validation of options and theme rules, with errors that name the broken rule.
 - No dependencies.
 
 * Installation
@@ -41,10 +46,26 @@ With =lazy.nvim=:
 #+begin_src lua
 local headers = require "seasonal-headers"
 
--- Explicit setup is optional; get_header() calls it on first use.
+-- Explicit setup is optional; get_header() and get_theme() call it on first use.
 local header = headers.get_header()
+#+end_src
 
--- Override the built-in rules only when you need custom dates or filters.
+=themes= replaces the built-in rules, it does not extend them. To keep the
+defaults and add a personal rule, start from a copy:
+
+#+begin_src lua
+local headers = require "seasonal-headers"
+
+headers.setup {
+  themes = vim.list_extend(vim.deepcopy(headers.defaults.themes), {
+    { theme = "birthday", month = 2, day = 22 },
+  }),
+}
+#+end_src
+
+To replace the rules completely, pass your own list:
+
+#+begin_src lua
 headers.setup {
   themes = {
     { theme = "starwars", month = 5, day = 4 },
@@ -82,34 +103,42 @@ The module returns a plain string, so any =header=/=logo= option taking a string
 
 * Configuration
 
-| Option             | Default                     | Description                                     |
-|--------------------+-----------------------------+-------------------------------------------------|
-| =default_theme=    | ="default"=                 | Theme used when no configured theme matches     |
-| =themes=           | see below                   | Ordered theme rules; the first match wins       |
-| =user_headers_dir= | =stdpath("config")/headers= | Directory of user headers merged over built-ins |
-| =rng=              | =math.random=               | Function called with the header count           |
+| Option           | Default                   | Description                                                                                           |
+|------------------+---------------------------+-------------------------------------------------------------------------------------------------------|
+| default_theme    | "default"                 | Theme used when no rule matches; get_header() also falls back to it when the matched theme has no art |
+| themes           | see below                 | Ordered theme rules; the first match wins, and the list replaces the defaults                         |
+| user_headers_dir | stdpath("config")/headers | Directory of user headers merged over built-ins                                                       |
+| rng              | vim.fn.rand() picker      | Function called with the header count; the result is floored and clamped to 1..count                  |
 
 A theme rule can use:
 
 - =month= and =day= for a single date;
-- =from= and =to= for an inclusive date range that may cross a year boundary;
+- =from= and =to= for an inclusive date range that may cross a year boundary; =from= without =to= is a single day;
 - =holiday = "easter"= or =holiday = "us_thanksgiving"= for movable holidays;
 - =include= to load only named files, e.g. ={ "6", "11" }=;
 - =exclude= to skip named files when =include= is empty.
+
+=include= and =exclude= belong to the matched rule, so two rules for the same theme can show different art on different dates. If a rule filters out every file, =get_header()= uses the default theme while =get_theme()= still reports the matched theme.
+
+Rules are validated in =setup()=: an unknown holiday, a partial =from=/=to= table, a missing =theme= or an impossible date such as February 30 raises an error that names the rule. A date that does not exist in a given year, such as February 29, is clamped to the last day of that month, so a leap-day rule covers February 28 in common years.
 
 Theme files are named =<name>.txt=, where =<name>= is the value used in =include=/=exclude=.
 
 * User headers
 
-Put your own files in =user_headers_dir=, which defaults to =stdpath("config")/headers=, using the same =<theme>/<name>.txt= layout as the bundled headers. A file with the same theme and name overrides the bundled one; other files are added to that theme. =include= and =exclude= apply to the merged set. Set =user_headers_dir= to =false= to use only the bundled headers.
+Put your own files in =user_headers_dir=, which defaults to =stdpath("config")/headers=, using the same =<theme>/<name>.txt= layout as the bundled headers. A file with the same theme and name overrides the bundled one; other files are added to that theme. The =include= and =exclude= lists of the matched rule apply to the merged set. Set =user_headers_dir= to =false= to use only the bundled headers.
 
-To replace the birthday header, create =~/.config/nvim/headers/birthday/4.txt=:
+To replace the bundled birthday art, put your file at =~/.config/nvim/headers/birthday/4.txt=. The =birthday= theme has no built-in date, so add a rule and point =include= at the file:
 
 #+begin_src lua
 require("seasonal-headers").setup {
-  user_headers_dir = vim.fs.joinpath(vim.fn.stdpath "config", "headers"),
+  themes = {
+    { theme = "birthday", month = 2, day = 22, include = { "4" } },
+  },
 }
 #+end_src
+
+Without =include=, =4.txt= would be one of several birthday headers picked at random.
 
 * Default themes
 
@@ -125,7 +154,7 @@ require("seasonal-headers").setup {
 - =garden= -- March 20-June 20
 - =beach= -- June 21-August 31
 
-The =headers/= directory also contains art for =anime=, =birthday=, =doom=, =meme=, and =summer=. They have no built-in date rule because their timing is personal or subjective; add matching rules in =opts.themes= to use them.
+The =headers/= directory also contains art for =anime=, =birthday=, =doom=, =meme=, and =summer=. They have no built-in date rule because their timing is personal or subjective; add matching rules in =opts.themes= to use them. =summer= currently holds an empty placeholder file, which produces a blank header.
 
 * Development
 

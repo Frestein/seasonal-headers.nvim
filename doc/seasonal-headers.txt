@@ -7,6 +7,7 @@ License: Apache-2.0
 CONTENTS                                                     *seasonal-headers*
 
 Intro ................................................ |seasonal-headers-intro|
+Requirements ................................... |seasonal-headers-require|
 Installation ....................................... |seasonal-headers-install|
 Setup ................................................ |seasonal-headers-setup|
 Theme rules .......................................... |seasonal-headers-rules|
@@ -20,6 +21,11 @@ INTRODUCTION                                            *seasonal-headers-intro*
 seasonal-headers.nvim picks a header from a date-based theme and returns it as
 a string. It does not draw a dashboard or own any keymaps: pass the string to
 snacks.nvim, alpha-nvim, dashboard.nvim, or any other greeter.
+
+==============================================================================
+REQUIREMENTS                                          *seasonal-headers-require*
+
+Neovim 0.10 or newer. The |vim.pack| example additionally needs Neovim 0.12.
 
 ==============================================================================
 INSTALLATION                                          *seasonal-headers-install*
@@ -46,22 +52,25 @@ With lazy.nvim: >
 SETUP                                                   *seasonal-headers-setup*
 
 Call `require("seasonal-headers").setup(opts)` explicitly, or let the first
-`get_header()` call set up the plugin with defaults.
+`get_header()` or `get_theme()` call set up the plugin with defaults.
 
 Options: >
   {
     default_theme = "default",
     themes = { ... },
     user_headers_dir = vim.fs.joinpath(vim.fn.stdpath("config"), "headers"),
-    rng = math.random,
+    rng = function(count) ... end,
   }
 <
 
-default_theme     Theme used when no rule matches.
-themes            Ordered list of rules; the first match wins.
+default_theme     Theme used when no rule matches. `get_header()` also falls
+                  back to it when the matched theme has no headers.
+themes            Ordered list of rules; the first match wins. The list
+                  replaces the built-in rules, it does not extend them.
 user_headers_dir  Directory with user files. `false` disables the overlay.
-rng               Function called with the header count; its return value
-                  selects one header (clamped to the available range).
+rng               Function called with the header count. The result is
+                  rounded down and clamped to 1..count. The default uses
+                  `vim.fn.rand()` and does not touch `math.random`.
 
 ==============================================================================
 THEME RULES                                             *seasonal-headers-rules*
@@ -74,13 +83,20 @@ A rule can use: >
     to = { month = 12, day = 25 },
   }
   { theme = "easter", holiday = "easter" }
-  { theme = "anime", from = ..., to = ..., include = { "6", "11" } }
+  { theme = "anime", from = { month = 1, day = 1 }, include = { "6", "11" } }
   { theme = "xmas", month = 12, day = 24, exclude = { "1" } }
 <
 
-`from`/`to` ranges are inclusive and may cross a year boundary. `holiday`
-accepts "easter" and "us_thanksgiving". `include` picks only the listed IDs;
-`exclude` skips IDs when `include` is empty.
+`from`/`to` ranges are inclusive and may cross a year boundary. `from`
+without `to` is a single day. `holiday` accepts "easter" and
+"us_thanksgiving". `include` picks only the listed IDs; `exclude` skips IDs
+when `include` is empty. Both belong to the matched rule, so rules that share
+a theme can show different art on different dates.
+
+Rules are validated by `setup()`: a missing `theme`, a partial `from`/`to`
+table, an unknown holiday or an impossible date such as February 30 raises an
+error that names the rule. Dates that do not exist in a given year, such as
+February 29, are clamped to the last day of the month.
 
 Headers are plain text at `headers/<theme>/<name>.txt`. The filename without
 the extension is the ID used by `include` and `exclude`; keep IDs stable.
@@ -92,9 +108,19 @@ Put your own files under `user_headers_dir` with the same layout: >
   ~/.config/nvim/headers/birthday/4.txt
 <
 A file with the same theme and ID overrides the bundled one, other files are
-added to that theme. `include` and `exclude` apply to the merged set. Set
-`user_headers_dir = false` to use only the bundled headers. See
-`headers/README.org` in the repository for the ASCII art alignment snippet.
+added to that theme. `include` and `exclude` apply to the matched rule. Set
+`user_headers_dir = false` to use only the bundled headers.
+
+The `birthday` theme has no built-in date, so add a rule and select the
+file: >
+  require("seasonal-headers").setup {
+    themes = {
+      { theme = "birthday", month = 2, day = 22, include = { "4" } },
+    },
+  }
+<
+See `headers/README.org` in the repository for the ASCII art alignment
+snippet.
 
 ==============================================================================
 API                                                       *seasonal-headers-api*
@@ -106,7 +132,9 @@ API                                                       *seasonal-headers-api*
   Returns the theme name for `date` (defaults to today).
 
 `require("seasonal-headers").get_header([date])` *seasonal-headers.get_header()*
-  Returns a header string, or `nil` when no header is available.
+  Returns a header string, or `nil` when no header is available. Uses the
+  `include`/`exclude` lists of the matched rule and falls back to
+  `default_theme` when the matched theme has no headers.
 
 ==============================================================================
 DEFAULT THEMES                                       *seasonal-headers-defaults*
