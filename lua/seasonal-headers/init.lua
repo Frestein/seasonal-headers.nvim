@@ -49,7 +49,7 @@ end
 function M.setup(opts)
 	opts = opts or {}
 
-	M.options = {
+	local options = {
 		default_theme = opts.default_theme or M.defaults.default_theme,
 		themes = vim.deepcopy(opts.themes or M.defaults.themes),
 		user_headers_dir = opts.user_headers_dir == nil and M.defaults.user_headers_dir or opts.user_headers_dir,
@@ -60,7 +60,10 @@ function M.setup(opts)
 		math.randomseed(os.time())
 	end
 
-	M._headers = headers_util.collect(M.options)
+	local headers = headers_util.collect(options)
+
+	M.options = options
+	M._headers = headers
 	return M
 end
 

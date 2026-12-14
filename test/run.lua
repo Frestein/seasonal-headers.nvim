@@ -367,6 +367,19 @@ vim.fn.chdir(cwd)
 vim.fn.delete(dir, "rf")
 
 headers.setup {
+	themes = { { theme = "xmas", month = 12, day = 24 } },
+	user_headers_dir = false,
+	rng = function()
+		return 1
+	end,
+}
+local ok, err = pcall(headers.setup, { user_headers_dir = 42 })
+eq(ok, false, "broken options must fail")
+eq(type(err), "string", "broken options report an error")
+eq(headers.options.user_headers_dir, false, "options survive a failed setup")
+eq(headers.get_header { year = 2026, month = 12, day = 24 }, expected_xmas, "headers survive a failed setup")
+
+headers.setup {
 	default_theme = "empty",
 	themes = {},
 	user_headers_dir = false,
