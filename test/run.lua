@@ -301,6 +301,25 @@ eq(
 	expected_xmas,
 	"fractional rng"
 )
+eq(
+	header_with_rng(function()
+		return 0 / 0
+	end),
+	expected_xmas,
+	"nan rng"
+)
+
+math.randomseed(7)
+local expected_random = math.random()
+math.randomseed(7)
+headers.setup {
+	themes = { { theme = "xmas", month = 12, day = 24 } },
+	user_headers_dir = false,
+}
+eq(math.random(), expected_random, "setup keeps math.random state")
+local default_header = headers.get_header { year = 2026, month = 12, day = 24 }
+eq(type(default_header), "string", "default rng returns a header")
+eq(default_header == expected_xmas or default_header == expected_second_xmas, true, "default rng picks bundled art")
 
 headers.setup {
 	themes = { { theme = "xmas", month = 12, day = 24 } },

@@ -18,13 +18,21 @@ local default_themes = {
 	{ theme = "beach", from = { month = 6, day = 21 }, to = { month = 8, day = 31 } },
 }
 
+--- Pick an index with Neovim's PRNG so the global Lua RNG stays untouched.
+---@param count integer
+---@return integer
+local function default_rng(count)
+	return vim.fn.rand() % count + 1
+end
+
 M.defaults = {
 	default_theme = "default",
 	themes = default_themes,
 	user_headers_dir = vim.fs.joinpath(vim.fn.stdpath "config", "headers"),
+	rng = default_rng,
 }
 
----@type table<string, string[]>
+---@type table<string, sh_header[]>
 M._headers = nil
 
 ---@type table?
@@ -39,6 +47,11 @@ local function pick(headers)
 
 	local index = tonumber(M.options.rng(#headers)) or 1
 	index = math.floor(index)
+
+	if index ~= index then
+		index = 1
+	end
+
 	index = math.max(1, math.min(#headers, index))
 
 	return headers[index].content
@@ -53,12 +66,8 @@ function M.setup(opts)
 		default_theme = opts.default_theme or M.defaults.default_theme,
 		themes = vim.deepcopy(opts.themes or M.defaults.themes),
 		user_headers_dir = opts.user_headers_dir == nil and M.defaults.user_headers_dir or opts.user_headers_dir,
-		rng = opts.rng or math.random,
+		rng = opts.rng or M.defaults.rng,
 	}
-
-	if opts.rng == nil then
-		math.randomseed(os.time())
-	end
 
 	local headers = headers_util.collect(options)
 
